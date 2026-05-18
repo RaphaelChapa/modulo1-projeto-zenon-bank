@@ -3,10 +3,13 @@ package br.com.zenon.fraud;
 import br.com.zenon.fraud.domain.Customer;
 import br.com.zenon.fraud.domain.Transaction;
 import br.com.zenon.fraud.domain.TypeEnum;
+import br.com.zenon.fraud.service.FraudAnalyzer;
 import br.com.zenon.fraud.service.TransactionIngestor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -31,16 +34,33 @@ public class Main {
 //
 //        transactions.stream().limit(10).forEach(System.out::println);
 //
-//        Instant instant2Inicio = Instant.now();
-//        var transactions2 = transactionIngestor.readNew("data/PS_20174392719_1491204439457_log.csv");
-//        Instant instant2Final = Instant.now();
-//        IO.println("time2 = " + (instant2Final.getEpochSecond() - instant2Inicio.getEpochSecond()));
-//        transactions.stream().limit(10).forEach(System.out::println);
+        Instant instant2Inicio = Instant.now();
+        var transactions2 = transactionIngestor.readNew("data/PS_20174392719_1491204439457_log.csv");
+        Instant instant2Final = Instant.now();
+        IO.println("time2 = " + (instant2Final.getEpochSecond() - instant2Inicio.getEpochSecond()));
+        var fraudAnalyzer = new FraudAnalyzer(transactions2);
 
+        long frauds = fraudAnalyzer.countFrauds();
+        IO.println("1. Total de fraudes: " + frauds);
 
-        var transactions3 = transactionIngestor.readNew("data/paysim_with_bad_data.csv");
-        IO.println("transactions3 = " + transactions3.size());
-        transactions3.forEach(System.out::println);
+        List<BigDecimal> highestValueFrauds = fraudAnalyzer.findHighestValueFrauds(3);
+        IO.println("2. Top 3 fraudes de maior valor: ");
+        highestValueFrauds.forEach(amount -> IO.println("%.2f".formatted(amount)));
+
+        List<String> suspiciousClients = fraudAnalyzer.findTopSuspiciousClients(5);
+        IO.println("3. Clientes suspeitos: ");
+        suspiciousClients.forEach(System.out::println);
+
+        BigDecimal totalFrauds = fraudAnalyzer.calculateTotalFraudLoss();
+        IO.println("4. Prejuizo total: " + "%.2f".formatted(totalFrauds));
+
+        Map<TypeEnum, Long> fraudsByType = fraudAnalyzer.countFraudsByType();
+        IO.println("5. Fraudes por tipos: ");
+        fraudsByType.forEach((type, count) -> IO.println(type + ": " + count));
+
+//        var transactions3 = transactionIngestor.readNew("data/paysim_with_bad_data.csv");
+//        IO.println("transactions3 = " + transactions3.size());
+//        transactions3.forEach(System.out::println);
 
     }
 }
