@@ -5,6 +5,8 @@ import br.com.zenon.fraud.domain.Transaction;
 import br.com.zenon.fraud.domain.TypeEnum;
 import br.com.zenon.fraud.service.FraudAnalyzer;
 import br.com.zenon.fraud.service.TransactionIngestor;
+import br.com.zenon.fraud.service.TransactionListRepository;
+import br.com.zenon.fraud.service.TransactionMapRepository;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -40,27 +42,47 @@ public class Main {
         IO.println("time2 = " + (instant2Final.getEpochSecond() - instant2Inicio.getEpochSecond()));
         var fraudAnalyzer = new FraudAnalyzer(transactions2);
 
-        long frauds = fraudAnalyzer.countFrauds();
-        IO.println("1. Total de fraudes: " + frauds);
-
-        List<BigDecimal> highestValueFrauds = fraudAnalyzer.findHighestValueFrauds(3);
-        IO.println("2. Top 3 fraudes de maior valor: ");
-        highestValueFrauds.forEach(amount -> IO.println("%.2f".formatted(amount)));
-
-        List<String> suspiciousClients = fraudAnalyzer.findTopSuspiciousClients(5);
-        IO.println("3. Clientes suspeitos: ");
-        suspiciousClients.forEach(System.out::println);
-
-        BigDecimal totalFrauds = fraudAnalyzer.calculateTotalFraudLoss();
-        IO.println("4. Prejuizo total: " + "%.2f".formatted(totalFrauds));
-
-        Map<TypeEnum, Long> fraudsByType = fraudAnalyzer.countFraudsByType();
-        IO.println("5. Fraudes por tipos: ");
-        fraudsByType.forEach((type, count) -> IO.println(type + ": " + count));
+//        long frauds = fraudAnalyzer.countFrauds();
+//        IO.println("1. Total de fraudes: " + frauds);
+//
+//        List<BigDecimal> highestValueFrauds = fraudAnalyzer.findHighestValueFrauds(3);
+//        IO.println("2. Top 3 fraudes de maior valor: ");
+//        highestValueFrauds.forEach(amount -> IO.println("%.2f".formatted(amount)));
+//
+//        List<String> suspiciousClients = fraudAnalyzer.findTopSuspiciousClients(5);
+//        IO.println("3. Clientes suspeitos: ");
+//        suspiciousClients.forEach(System.out::println);
+//
+//        BigDecimal totalFrauds = fraudAnalyzer.calculateTotalFraudLoss();
+//        IO.println("4. Prejuizo total: " + "%.2f".formatted(totalFrauds));
+//
+//        Map<TypeEnum, Long> fraudsByType = fraudAnalyzer.countFraudsByType();
+//        IO.println("5. Fraudes por tipos: ");
+//        fraudsByType.forEach((type, count) -> IO.println(type + ": " + count));
 
 //        var transactions3 = transactionIngestor.readNew("data/paysim_with_bad_data.csv");
 //        IO.println("transactions3 = " + transactions3.size());
 //        transactions3.forEach(System.out::println);
+
+        var lista = new TransactionListRepository(transactions2);
+        String notFoundName = "C12345";
+        lista.findByOrigemName(notFoundName).ifPresentOrElse(IO::println, () -> IO.println("Transacao nao encontrada para: " + notFoundName));
+
+        String existname = "C1231006815";
+        lista.findByOrigemName(existname).ifPresentOrElse(IO::println, () -> IO.println("Transacao nao encontrada para: " + existname));
+
+        String ultimoNome = "C1868032458";
+        long inicio = System.nanoTime();
+        lista.findByOrigemName(ultimoNome).ifPresentOrElse(IO::println, () -> IO.println("Transacao nao encontrada para: " + ultimoNome));
+        long fim = System.nanoTime();
+        IO.println("Tempo de consulta: " + ((fim - inicio) /1000000)+ " ms");
+
+
+        var map = new TransactionMapRepository(transactions2);
+        long inicio2 = System.nanoTime();
+        map.findByOrigemName(ultimoNome).ifPresentOrElse(IO::println, () -> IO.println("Transacao nao encontrada para: " + ultimoNome));
+        long fim2 = System.nanoTime();
+        IO.println("Tempo de consulta: " + ((fim2 - inicio2) /1000000)+ " ms");
 
     }
 }
