@@ -85,12 +85,12 @@ public class TransactionIngestor {
             Customer customerDestino = new Customer(chunks[6], new BigDecimal(chunks[7]), new BigDecimal(chunks[8]));
 
             if (!("1".equals(chunks[9])) && !("0".equals(chunks[9])))  {
-                throw new IllegalArgumentException("isFraud must be zero or one: " + step);
+                throw new IllegalArgumentException("isFraud must be zero or one: " + chunks[9]);
             }
             boolean isFraud = "1".equals(chunks[9]);
 
             if (!("1".equals(chunks[10])) && !("0".equals(chunks[10])))  {
-                throw new IllegalArgumentException("isFraud must be zero or one: " + step);
+                throw new IllegalArgumentException("isFraud must be zero or one: " + chunks[10]);
             }
             boolean isFlagFraud = "1".equals(chunks[10]);
 
