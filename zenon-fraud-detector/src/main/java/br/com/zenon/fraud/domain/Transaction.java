@@ -3,7 +3,7 @@ package br.com.zenon.fraud.domain;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-public record Transaction(int step, TypeEnum type, BigDecimal amount, Customer origem, Customer destino, boolean isFraud, boolean isFlaggedFraud) implements Serializable {
+public record Transaction(long step, TypeEnum type, BigDecimal amount, Customer origem, Customer destino, boolean isFraud, boolean isFlaggedFraud) implements Serializable {
 
     public Transaction {
         if (step <= 0 ) {

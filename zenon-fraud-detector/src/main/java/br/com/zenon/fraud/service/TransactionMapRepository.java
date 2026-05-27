@@ -16,6 +16,11 @@ public class TransactionMapRepository implements TransactionRepository{
         Objects.requireNonNull(transactions, "transactions must not be null");
         this.transactionsByOrigemName = transactions.stream().collect(Collectors.toMap(transaction -> transaction.origem().name(), transaction -> transaction));
     }
+
+    public void save(Transaction transaction){
+        transactionsByOrigemName.putIfAbsent(transaction.origem().name(), transaction);
+    }
+
     @Override
     public Optional<Transaction> findByOrigemName(String nome){
         return Optional.ofNullable(transactionsByOrigemName.get(nome));

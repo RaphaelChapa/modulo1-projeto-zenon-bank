@@ -10,6 +10,10 @@ public class TransactionListRepository implements TransactionRepository{
 
     private final List<Transaction> transactions;
 
+    public void save(Transaction transaction){
+        transactions.add(transaction);
+    }
+
     public TransactionListRepository(List<Transaction> transactions){
         Objects.requireNonNull(transactions, "transactions must not be null");
         this.transactions = transactions;
